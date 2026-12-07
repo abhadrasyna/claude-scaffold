@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ste-lint"
+version = "0.1.0"
+description = "Lint markdown files against a short set of ASD-STE100 writing rules."
+requires-python = ">=3.10"
+dependencies = []
+
+[project.scripts]
+ste-lint = "ste_lint.cli:main"
+
+[tool.setuptools]
+packages = ["ste_lint"]

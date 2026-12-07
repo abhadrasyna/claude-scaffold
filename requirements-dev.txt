@@ -1,0 +1,2 @@
+# Needed only to develop or test the scaffold itself. The installer uses only the standard library.
+pytest==9.2.0

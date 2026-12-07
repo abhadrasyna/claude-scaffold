@@ -1,0 +1,5 @@
+# Keep LF line endings on every system. The markdown checks and the hook scripts expect LF, and Windows checkouts can add CRLF.
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.ico binary

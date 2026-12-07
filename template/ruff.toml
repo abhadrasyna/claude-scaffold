@@ -1,0 +1,9 @@
+line-length = 120
+target-version = "py310"
+extend-exclude = ["archive"]
+
+[lint]
+# Curated rule set: ruff with no config falls back to a broad default set and floods the output with noise.
+# Selected: core pycodestyle errors (E4/E7/E9), pyflakes (F), isort (I), pyupgrade (UP), bugbear (B),
+# flake8-simplify (SIM), comprehensions (C4).
+select = ["E4", "E7", "E9", "F", "I", "UP", "B", "SIM", "C4"]

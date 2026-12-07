@@ -1,0 +1,140 @@
+# Rendered by install_scaffold.py. {{PYTHON}} is the Python of the project .venv and {{VENV_BIN}} is its tool folder
+# (.venv/bin on Linux and macOS, .venv/Scripts on Windows). Do not edit the tokens by hand.
+exclude: '^archive/'
+
+repos:
+  - repo: local
+    hooks:
+      - id: md-line-length
+        name: "markdown lines must be <=200 chars"
+        language: system
+        entry: {{PYTHON}} scripts/dev/hooks/check_md_line_length.py
+        files: '\.md$'
+        exclude: '^docs/design/'
+        pass_filenames: true
+
+      - id: md-reflow
+        name: "markdown must be in fill-to-<=200 style (reflow_md)"
+        language: system
+        entry: {{PYTHON}} scripts/dev/reflow_md.py --check
+        files: '\.md$'
+        exclude: '^docs/design/'
+        pass_filenames: true
+
+      - id: docs-plan-story-structure
+        name: "docs/plan story folders must be well formed"
+        language: system
+        entry: {{PYTHON}} tooling/docs-plan/check_story_structure.py
+        files: '^docs/plan/.*\.md$'
+        pass_filenames: false
+        args: ['docs/plan']
+
+      - id: docs-plan-story-content
+        name: "docs/plan story content must be complete and non-redundant"
+        language: system
+        entry: {{PYTHON}} tooling/docs-plan/check_story_content.py
+        files: '^docs/plan/.*\.md$'
+        pass_filenames: false
+        args: ['--staged']
+
+      - id: docs-plan-checkbox-consistency
+        name: "docs/plan task checkboxes must agree with their summaries"
+        language: system
+        entry: {{PYTHON}} tooling/docs-plan/check_checkbox_consistency.py
+        files: '^docs/plan/.*\.md$'
+        pass_filenames: false
+
+      # Code-quality gates. The tools come from the project venv, hence language: system.
+      - id: ruff-check
+        name: "ruff check (lint)"
+        language: system
+        entry: {{VENV_BIN}}/ruff check
+        types: [python]
+        pass_filenames: true
+
+      - id: ruff-format
+        name: "ruff format --check"
+        language: system
+        entry: {{VENV_BIN}}/ruff format --check
+        types: [python]
+        pass_filenames: true
+
+      - id: mypy
+        name: "mypy src"
+        language: system
+        entry: {{VENV_BIN}}/mypy src
+        types: [python]
+        pass_filenames: false
+
+      - id: pytest
+        name: "pytest -q (whole suite)"
+        language: system
+        entry: {{PYTHON}} -m pytest -q
+        files: '\.(py|ya?ml|ini|toml)$|^requirements.*\.txt$'
+        pass_filenames: false
+
+      - id: bandit
+        name: "bandit -q (src, scripts)"
+        language: system
+        entry: {{VENV_BIN}}/bandit -q -r src scripts
+        types: [python]
+        pass_filenames: false
+
+      - id: detect-secrets
+        name: "detect-secrets (baseline)"
+        language: system
+        entry: {{VENV_BIN}}/detect-secrets-hook --baseline .secrets.baseline
+        pass_filenames: true
+
+      # Repo-convention checks: rules in AGENTS.md that no generic linter knows. They read STAGED content (git show :path).
+      - id: logging-contract
+        name: "scripts/ entry points call setup_logging(); no basicConfig / getLogger(__name__)"
+        language: system
+        entry: {{PYTHON}} scripts/dev/hooks/check_logging_contract.py
+        files: '^scripts/.*\.py$'
+        pass_filenames: true
+
+      - id: new-file-registered
+        name: "new knowledge notes and CLIs are named in knowledge/README.md and SCRIPTS.md"
+        language: system
+        entry: {{PYTHON}} scripts/dev/hooks/check_new_file_registered.py
+        pass_filenames: false
+        always_run: true
+
+      - id: context-size
+        name: "staged CONTEXT.md must be <=5000 bytes"
+        language: system
+        entry: {{PYTHON}} scripts/dev/hooks/check_context_size.py
+        pass_filenames: false
+        always_run: true
+
+      - id: python-conventions
+        name: "package dirs have __init__.py; no StrEnum"
+        language: system
+        entry: {{PYTHON}} scripts/dev/hooks/check_python_conventions.py
+        files: '^(src|scripts|tests)/.*\.py$'
+        pass_filenames: true
+
+      - id: duplicate-skills
+        name: "one skill name must not exist under two skill roots"
+        language: system
+        entry: {{PYTHON}} scripts/dev/hooks/check_duplicate_skills.py
+        files: '^\.(claude|github|agents)/skills/'
+        pass_filenames: false
+
+      # Deleted files are never passed to hooks, so a removed __init__.py needs its own always-run invocation.
+      - id: python-conventions-deleted-init
+        name: "no staged deletion of an __init__.py that leaves .py files behind"
+        language: system
+        entry: {{PYTHON}} scripts/dev/hooks/check_python_conventions.py --deletions
+        pass_filenames: false
+        always_run: true
+
+      # STE writing rules: warnings only, never fails a commit. Skips the globs in .ste-lint-ignore.
+      - id: ste-lint
+        name: "STE writing rules (warning only)"
+        language: system
+        entry: {{PYTHON}} -m ste_lint --warn-only
+        files: '\.md$'
+        pass_filenames: true
+        verbose: true

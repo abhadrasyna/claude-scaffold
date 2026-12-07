@@ -1,0 +1,11 @@
+# Development and test dependencies. Pinned to exact versions. Not needed in production.
+-r requirements.txt
+pytest==9.2.0
+pytest-cov==7.1.0
+ruff==0.17.6
+mypy==2.4.1
+pre-commit==4.7.0
+detect-secrets==1.5.0
+bandit==1.9.4
+# The STE writing linter of this project (tooling/ste-lint). It has no dependencies.
+-e ./tooling/ste-lint

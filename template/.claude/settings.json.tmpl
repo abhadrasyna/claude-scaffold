@@ -1,0 +1,96 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash({{VENV_PY}} scripts/dev/hooks/check_md_line_length.py *)",
+      "Bash(python scripts/dev/hooks/check_md_line_length.py *)",
+      "Bash({{VENV_PY}} tooling/docs-plan/check_story_content.py *)",
+      "Bash(python tooling/docs-plan/check_story_content.py *)",
+      "Bash({{VENV_PY}} tooling/docs-plan/check_story_structure.py *)",
+      "Bash(python tooling/docs-plan/check_story_structure.py *)",
+      "Bash({{VENV_PY}} tooling/docs-plan/check_checkbox_consistency.py)",
+      "Bash(python tooling/docs-plan/check_checkbox_consistency.py)",
+      "Bash(python scripts/dev/tasks.py *)",
+      "Bash(make lint)",
+      "Bash(make test)",
+      "Bash(make typecheck)"
+    ]
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "echo 'Session-start reminder (injected by .claude/settings.json, see AGENTS.md Steps 1-3): read CONTEXT.md before writing any code and state the literal text CONTEXT.md ✓ in your first user-facing response, including pure Q&A sessions. If the prompt names no specific files, confirm scope before starting. State a one-sentence plan (files touched, tests, commit) and wait for explicit go-ahead before creating, editing or running anything beyond a trivial single-file tweak. Use Edit/Write for file changes, never sed -i, inline python or cat > rewrites; never write to /tmp.'",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR/{{VENV_PY}}\" \"$CLAUDE_PROJECT_DIR/scripts/dev/hooks/warn_long_session.py\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR/{{VENV_PY}}\" \"$CLAUDE_PROJECT_DIR/scripts/dev/hooks/guard_bash.py\"",
+            "timeout": 10
+          }
+        ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR/{{VENV_PY}}\" \"$CLAUDE_PROJECT_DIR/scripts/dev/hooks/warn_large_read.py\"",
+            "timeout": 10
+          }
+        ]
+      },
+      {
+        "matcher": "Read",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR/{{VENV_PY}}\" \"$CLAUDE_PROJECT_DIR/scripts/dev/hooks/warn_large_read.py\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR/{{VENV_PY}}\" \"$CLAUDE_PROJECT_DIR/scripts/dev/hooks/post_edit.py\"",
+            "timeout": 60
+          }
+        ]
+      },
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR/{{VENV_PY}}\" -m ste_lint.claude_hook",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

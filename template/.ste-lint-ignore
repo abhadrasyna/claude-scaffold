@@ -1,0 +1,4 @@
+docs/design/**
+docs/archive/**
+archive/**
+.venv/**

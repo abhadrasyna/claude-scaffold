@@ -1,0 +1,2 @@
+# Runtime dependencies, pinned to exact versions (top-level only).
+# Add an entry only when the project needs it. Do not fill this file in advance.
