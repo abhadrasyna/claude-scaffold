@@ -58,7 +58,7 @@ A path accepts `~`, `%VAR%`, `$VAR` and `${VAR}`. On Windows you can write `C:/w
 - It generates `.claude/settings.json` and `.pre-commit-config.yaml` from `*.tmpl` files. It writes the correct `.venv` path for your system. On Windows it adds `"shell": "bash"` to each hook.
 - It changes `CLAUDE.md` of the user folder only between its two marker lines. Your own text stays. A second run replaces the block and does not repeat it.
 - It makes a `.bak-<time>` copy before it replaces a different `code-reviewer.md`.
-- Claude Code has no machine-level folder for agents. With `machine`, the agent still goes into `claude_dir`.
+- With `machine`, the agent still goes into `claude_dir`. This is a choice of the installer. The Claude Code documentation describes a machine-level agent folder, `<managed dir>/.claude/agents/`, but only the Linux path is stated. A managed agent also overrides the own `code-reviewer` of each person.
 - It does not install Claude Code, Git or Python.
 
 ## After the install
