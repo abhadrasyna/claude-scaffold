@@ -6,7 +6,16 @@ from pathlib import Path
 
 import pytest
 
-from scaffold_lib.userlevel import END_MARKER, START_MARKER, build_block, copy_with_backup, merge_block, read_parts, write_claude_md
+from scaffold_lib.userlevel import (
+    END_MARKER,
+    START_MARKER,
+    build_block,
+    copy_with_backup,
+    merge_block,
+    read_parts,
+    to_copilot_agent,
+    write_claude_md,
+)
 
 BLOCK = build_block(["one", "two"])
 
@@ -67,3 +76,14 @@ def test_copy_with_backup_keeps_the_old_file(tmp_path: Path) -> None:
     assert "backup" in report and target.read_text(encoding="utf-8") == "new"
     assert any(p.read_text(encoding="utf-8") == "old" for p in target.parent.glob("s.md.bak-*"))
     assert copy_with_backup(source, target, dry_run=False).startswith("unchanged")
+
+
+def test_to_copilot_agent_keeps_the_body_and_replaces_the_frontmatter() -> None:
+    claude = "---\nname: rev\ndescription: Reviews: things\nmodel: opus\ntools: Read, Grep\n---\nBody line.\n"
+    assert to_copilot_agent(claude) == "---\nname: rev\ndescription: Reviews: things\ntools: [read, search, shell]\n---\nBody line.\n"
+
+
+@pytest.mark.parametrize("text", ["no frontmatter", "---\nname: rev\n---\nbody"])
+def test_to_copilot_agent_rejects_a_bad_agent_file(text: str) -> None:
+    with pytest.raises(ValueError):
+        to_copilot_agent(text)

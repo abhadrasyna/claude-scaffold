@@ -40,6 +40,12 @@ def default_claude_dir(env: Mapping[str, str], home: Path) -> Path:
     return expand_path(configured, env, home) if configured else home / ".claude"
 
 
+def default_copilot_dir(env: Mapping[str, str], home: Path) -> Path:
+    """Return the Copilot CLI user folder: ``COPILOT_HOME`` when it is set, otherwise ``~/.copilot``."""
+    configured = env.get("COPILOT_HOME", "").strip()
+    return expand_path(configured, env, home) if configured else home / ".copilot"
+
+
 def venv_python_rel(windows: bool) -> str:
     """Return the path of the project Python, relative to the project folder, with forward slashes (they work in Git Bash)."""
     return ".venv/Scripts/python.exe" if windows else ".venv/bin/python"

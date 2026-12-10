@@ -18,6 +18,8 @@ def test_minimal_config_uses_defaults() -> None:
     cfg = parse_config(MINIMAL, {}, HOME)
     assert cfg.target_repo == HOME / "work" / "p"
     assert cfg.claude_dir == HOME / ".claude"
+    assert cfg.copilot_dir == HOME / ".copilot"
+    assert parse_config(MINIMAL, {"COPILOT_HOME": "/x/cop"}, HOME).copilot_dir == Path("/x/cop")
     assert (cfg.user_level_scope, cfg.create_venv, cfg.git_init, cfg.python) == ("user", True, True, "python")
 
 

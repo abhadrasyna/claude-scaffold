@@ -44,6 +44,33 @@ def test_install_writes_the_user_level_files(tmp_path: Path) -> None:
     assert (cfg.claude_dir / "agents" / "code-reviewer.md").is_file()
 
 
+def test_copilot_scope_user_writes_instructions_and_converted_agent(tmp_path: Path) -> None:
+    copilot = tmp_path / "copilot"
+    copilot.mkdir()
+    cfg = make_cfg(tmp_path, copilot_dir=copilot)
+    install(cfg, ROOT, windows=False, dry_run=False, env={})
+    assert "SCAFFOLD-USER-RULES:START" in (copilot / "copilot-instructions.md").read_text(encoding="utf-8")
+    agent = (copilot / "agents" / "code-reviewer.agent.md").read_text(encoding="utf-8")
+    assert "tools: [read, search, shell]" in agent and "model:" not in agent
+
+
+def test_copilot_only_install_skips_the_missing_claude_dir(tmp_path: Path) -> None:
+    copilot = tmp_path / "copilot"
+    copilot.mkdir()
+    cfg = make_cfg(tmp_path, claude_dir=tmp_path / "nope", copilot_dir=copilot)
+    report = install(cfg, ROOT, windows=False, dry_run=False, env={})
+    assert (copilot / "copilot-instructions.md").is_file()
+    assert not (tmp_path / "nope").exists()
+    assert any("skipped" in line and "Claude" in line for line in report)
+
+
+def test_scope_none_writes_no_copilot_files(tmp_path: Path) -> None:
+    copilot = tmp_path / "copilot"
+    copilot.mkdir()
+    install(make_cfg(tmp_path, user_level_scope="none", copilot_dir=copilot), ROOT, windows=False, dry_run=False, env={})
+    assert list(copilot.iterdir()) == []
+
+
 def test_machine_scope_writes_the_rules_into_machine_dir_and_the_agent_into_claude_dir(tmp_path: Path) -> None:
     machine = tmp_path / "machine"
     machine.mkdir()

@@ -10,7 +10,7 @@ from pathlib import Path
 from scaffold_lib.config import InstallConfig
 from scaffold_lib.paths import ConfigError, venv_bin_rel, venv_python_rel
 from scaffold_lib.render import render_precommit, render_settings, render_tokens
-from scaffold_lib.userlevel import copy_with_backup, read_parts, write_claude_md
+from scaffold_lib.userlevel import copy_with_backup, read_parts, write_claude_md, write_copilot_agent
 
 SKIP_DIRS = {"__pycache__", ".pytest_cache", ".mypy_cache", ".ruff_cache"}
 TOKEN_FILES = {"AGENTS.md", "CONTEXT.md"}
@@ -70,16 +70,30 @@ def install_user_level(user_root: Path, cfg: InstallConfig, dry_run: bool) -> li
     """Install the user-level files for ``cfg.user_level_scope`` and return the report lines."""
     if cfg.user_level_scope == "none":
         return ["user-level files: not installed (user_level_scope = none)"]
-    if not cfg.claude_dir.is_dir():
-        raise ConfigError(f"claude_dir {cfg.claude_dir} does not exist. Start Claude Code once, or create the folder.")
+    copilot_ready = cfg.copilot_dir is not None and cfg.copilot_dir.is_dir()
+    claude_ready = cfg.claude_dir.is_dir()
+    if not claude_ready and not copilot_ready:
+        raise ConfigError(
+            f"neither claude_dir {cfg.claude_dir} nor copilot_dir {cfg.copilot_dir} exists. Start Claude Code or Copilot CLI once, or create the folder."
+        )
     parts = read_parts(user_root / "claude-md")
-    md_home = cfg.machine_dir if cfg.user_level_scope == "machine" and cfg.machine_dir else cfg.claude_dir
-    try:
-        lines = [write_claude_md(md_home / "CLAUDE.md", parts, dry_run)]
-    except PermissionError as exc:
-        raise InstallError(f"cannot write to {md_home}. A machine-level install needs administrator rights.") from exc
-    for agent in sorted((user_root / "agents").glob("*.md")):
-        lines.append(copy_with_backup(agent, cfg.claude_dir / "agents" / agent.name, dry_run))
+    lines: list[str] = []
+    if claude_ready:
+        md_home = cfg.machine_dir if cfg.user_level_scope == "machine" and cfg.machine_dir else cfg.claude_dir
+        try:
+            lines.append(write_claude_md(md_home / "CLAUDE.md", parts, dry_run))
+        except PermissionError as exc:
+            raise InstallError(f"cannot write to {md_home}. A machine-level install needs administrator rights.") from exc
+        for agent in sorted((user_root / "agents").glob("*.md")):
+            lines.append(copy_with_backup(agent, cfg.claude_dir / "agents" / agent.name, dry_run))
+    else:
+        lines.append(f"skipped    Claude user-level files (claude_dir {cfg.claude_dir} does not exist)")
+    if copilot_ready and cfg.copilot_dir is not None:
+        lines.append(write_claude_md(cfg.copilot_dir / "copilot-instructions.md", parts, dry_run))
+        for agent in sorted((user_root / "agents").glob("*.md")):
+            lines.append(write_copilot_agent(agent, cfg.copilot_dir / "agents" / f"{agent.stem}.agent.md", dry_run))
+    else:
+        lines.append(f"skipped    Copilot user-level files (copilot_dir {cfg.copilot_dir} does not exist)")
     return lines
 
 

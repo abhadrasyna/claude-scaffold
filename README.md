@@ -8,8 +8,8 @@ installs it on Linux, macOS or Windows.
 | Part | Where it lands | What it is |
 |---|---|---|
 | Project files | the folder named by `target_repo` | `AGENTS.md`, `CONTEXT.md`, `SCRIPTS.md`, `.claude/` (settings, skills, agent, rules), `.github/` (Copilot CLI hooks and skills), `scripts/dev/`, `src/lib/logging/`, `tooling/`, `docs/`, empty `queries/`, `investigations/` and `knowledge/` folders, `tests/`, `requirements*.txt` and more |
-| User-level rules | `claude_dir` (or `machine_dir`) | a marked block in `CLAUDE.md` with the working rules and the STE writing rules |
-| User-level agent | `claude_dir/agents/` | the read-only `code-reviewer` agent |
+| User-level rules | `claude_dir` (or `machine_dir`), and `copilot_dir` | a marked block in `CLAUDE.md` and in `copilot-instructions.md` with the working rules and the STE writing rules |
+| User-level agent | `claude_dir/agents/` and `copilot_dir/agents/` | the read-only `code-reviewer` agent. The Copilot file is built from the Claude file, with Copilot frontmatter |
 
 The file `INDEX.md` lists each hook and each script that the scaffold ships. The file `template/docs/guides/hooks-and-skills.md` explains each hook, skill, agent and check. After the install, you find
 it in `docs/guides/` of the new project.
@@ -47,7 +47,8 @@ claude-scaffold`.
 | `project_name` | The name in the title of `AGENTS.md` and `CONTEXT.md`. | `my-project` |
 | `python` | The Python (3.10+) that creates `.venv`. A full path works. | `python` |
 | `claude_dir` | The Claude Code user folder. When empty, the installer uses `CLAUDE_CONFIG_DIR`, and then `~/.claude`. On Windows, that is `%USERPROFILE%\.claude`. | empty |
-| `user_level_scope` | `user` writes the rules block into `claude_dir`. `machine` writes it into `machine_dir` for all users of the computer. `none` writes nothing outside the project. | `user` |
+| `copilot_dir` | The Copilot CLI user folder. When empty, the installer uses `COPILOT_HOME`, and then `~/.copilot`. The folder must exist. When only one of `claude_dir` and `copilot_dir` exists, the installer skips the other. | empty |
+| `user_level_scope` | `user` writes the rules block into `claude_dir` and `copilot_dir`. `machine` writes the Claude block into `machine_dir` for all users of the computer. The Copilot files still go into `copilot_dir`. `none` writes nothing outside the project. | `user` |
 | `machine_dir` | Needed for `machine`. It needs administrator rights. | empty |
 | `create_venv` | Create `.venv`, install `requirements-dev.txt`, write `.secrets.baseline` and run `pre-commit install`. | `true` |
 | `git_init` | Run `git init` when the project has no `.git` folder. | `true` |
@@ -58,7 +59,7 @@ A path accepts `~`, `%VAR%`, `$VAR` and `${VAR}`. On Windows you can write `C:/w
 
 - It never overwrites a file in the project. A file that exists is reported as `skipped`. To get the new version of a file, move your file away and run the installer again.
 - It generates `.claude/settings.json` and `.pre-commit-config.yaml` from `*.tmpl` files. It writes the correct `.venv` path for your system. On Windows it adds `"shell": "bash"` to each hook.
-- It changes `CLAUDE.md` of the user folder only between its two marker lines. Your own text stays. A second run replaces the block and does not repeat it.
+- It changes `CLAUDE.md` and `copilot-instructions.md` of the user folders only between their two marker lines. Your own text stays. A second run replaces the block and does not repeat it.
 - It makes a `.bak-<time>` copy before it replaces a different `code-reviewer.md`.
 - With `machine`, the agent still goes into `claude_dir`. This is a choice of the installer. The Claude Code documentation describes a machine-level agent folder, `<managed dir>/.claude/agents/`, but
   only the Linux path is stated. A managed agent also overrides the own `code-reviewer` of each person.

@@ -7,7 +7,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
 
-from scaffold_lib.paths import ConfigError, default_claude_dir, expand_path
+from scaffold_lib.paths import ConfigError, default_claude_dir, default_copilot_dir, expand_path
 
 SCOPES = ("user", "machine", "none")
 SECTION = "install"
@@ -27,6 +27,7 @@ class InstallConfig:
     machine_dir: Path | None
     create_venv: bool
     git_init: bool
+    copilot_dir: Path | None = None
 
 
 def _read_bool(value: str, key: str) -> bool:
@@ -49,7 +50,7 @@ def parse_config(text: str, env: Mapping[str, str], home: Path) -> InstallConfig
         raise ConfigError(f"the configuration file has no [{SECTION}] section")
     section = parser[SECTION]
     unknown = set(section) - {
-        "target_repo", "project_name", "python", "claude_dir", "user_level_scope", "machine_dir", "create_venv", "git_init",
+        "target_repo", "project_name", "python", "claude_dir", "user_level_scope", "machine_dir", "create_venv", "git_init", "copilot_dir",
     }
     if unknown:
         raise ConfigError(f"unknown keys in [{SECTION}]: {', '.join(sorted(unknown))}")
@@ -62,6 +63,7 @@ def parse_config(text: str, env: Mapping[str, str], home: Path) -> InstallConfig
     if scope == "machine" and not machine_raw:
         raise ConfigError("machine_dir is required when user_level_scope is machine")
     claude_raw = section.get("claude_dir", "").strip()
+    copilot_raw = section.get("copilot_dir", "").strip()
     return InstallConfig(
         target_repo=expand_path(section["target_repo"], env, home),
         project_name=section.get("project_name", "").strip() or "my-project",
@@ -71,6 +73,7 @@ def parse_config(text: str, env: Mapping[str, str], home: Path) -> InstallConfig
         machine_dir=expand_path(machine_raw, env, home) if machine_raw else None,
         create_venv=_read_bool(section.get("create_venv", "true"), "create_venv"),
         git_init=_read_bool(section.get("git_init", "true"), "git_init"),
+        copilot_dir=expand_path(copilot_raw, env, home) if copilot_raw else default_copilot_dir(env, home),
     )
 
 

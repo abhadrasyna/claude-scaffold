@@ -1,10 +1,11 @@
-"""Install the user-level files: a marked block in a ``CLAUDE.md`` file and the agent files.
+"""Install the user-level files: a marked block in a ``CLAUDE.md`` or ``copilot-instructions.md`` file and the agent files.
 
 The text between the two marker lines is replaced at each run. Text outside the markers is never changed.
 """
 
 from __future__ import annotations
 
+import re
 import shutil
 import time
 from pathlib import Path
@@ -74,3 +75,36 @@ def copy_with_backup(source: Path, target: Path, dry_run: bool) -> str:
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(source, target)
     return f"{action}  {target}{note}"
+
+
+def to_copilot_agent(text: str) -> str:
+    """Return the Copilot CLI form of a Claude Code agent file: the same body with Copilot frontmatter.
+
+    Raises:
+        ValueError: when ``text`` has no frontmatter, or the frontmatter has no ``name`` or ``description``.
+    """
+    match = re.match(r"---\n(.*?)\n---\n(.*)", text, re.DOTALL)
+    if not match:
+        raise ValueError("the agent file has no frontmatter")
+    fields = {key.strip(): value.strip() for key, _, value in (line.partition(":") for line in match.group(1).splitlines()) if value}
+    if "name" not in fields or "description" not in fields:
+        raise ValueError("the agent frontmatter needs a name and a description")
+    head = f"---\nname: {fields['name']}\ndescription: {fields['description']}\ntools: [read, search, shell]\n---\n"
+    return head + match.group(2)
+
+
+def write_copilot_agent(source: Path, target: Path, dry_run: bool) -> str:
+    """Write the Copilot form of the Claude agent ``source`` to ``target``. A different existing ``target`` first gets a ``.bak-<time>`` copy."""
+    converted = to_copilot_agent(source.read_text(encoding="utf-8"))
+    if target.is_file() and target.read_text(encoding="utf-8") == converted:
+        return f"unchanged  {target}"
+    note = ""
+    if target.is_file():
+        backup = target.with_name(f"{target.name}.bak-{time.strftime('%Y%m%d-%H%M%S')}")
+        note = f" (backup {backup.name})"
+        if not dry_run:
+            shutil.copy2(target, backup)
+    if not dry_run:
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(converted, encoding="utf-8")
+    return f"{'would write' if dry_run else 'wrote'}  {target}{note}"
