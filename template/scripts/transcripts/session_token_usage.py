@@ -26,8 +26,8 @@ for _path in (REPO_ROOT, REPO_ROOT / "src"):
     if str(_path) not in sys.path:
         sys.path.insert(0, str(_path))
 
-from logs.setup_logging import setup_logging  # noqa: E402 - needs the sys.path insert above
 from scripts.transcripts.transcript_io import TranscriptInputError, iter_json_records  # noqa: E402
+from src.lib.logging.setup import setup_logging  # noqa: E402 - needs the sys.path insert above
 
 USAGE_KEYS = ("input_tokens", "cache_creation_input_tokens", "cache_read_input_tokens", "output_tokens")
 

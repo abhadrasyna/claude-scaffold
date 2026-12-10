@@ -2,8 +2,9 @@
 
 Enforced by the ``logging-contract`` pre-commit hook. Flags, in staged ``scripts/**/*.py``:
 
-* a file with a module-level ``def main(`` / ``async def main(`` and an ``if __name__ == "__main__":`` guard that never calls ``setup_logging()``;
-* any ``logging.basicConfig(...)`` call (only ``logs/setup_logging.py`` may configure logging);
+* a file with a module-level ``def main(`` / ``async def main(`` and an ``if __name__ == "__main__":`` guard that never calls ``init_logging()`` or ``setup_logging()``
+  (both are in ``src/lib/logging/``; ``init_logging()`` also binds a flow-correlation-id);
+* any ``logging.basicConfig(...)`` call (only ``src/lib/logging/setup.py`` may configure logging);
 * a bare ``logging.getLogger(__name__)`` or ``getLogger(name=__name__)`` (it logs as ``__main__`` when run as a script, losing module context).
 
 ``import logging as lg`` and ``from logging import basicConfig, getLogger`` (with or without ``as``) are resolved, so aliases do not dodge the rules.
@@ -87,18 +88,17 @@ def check_source(path: str, content: str) -> list[str]:
         has_main
         and has_guard
         and not setup_exempt
-        and "setup_logging" not in names
-        and "logging.setup_logging" not in names
+        and not names & {"init_logging", "setup_logging"}
     ):
         violations.append(
-            f"{path}: entry point defines main() and a __main__ guard but never calls setup_logging(). Add "
-            f"`from logs.setup_logging import setup_logging` and call setup_logging() at the top of main() ({SECTION})."
+            f"{path}: entry point defines main() and a __main__ guard but never calls init_logging() or setup_logging(). Add "
+            f"`from src.lib.logging.bootstrap import init_logging` and call init_logging(\"<slug>\") at the top of main() ({SECTION})."
         )
     for call, name in calls:
         if name == "logging.basicConfig":
             violations.append(
-                f"{path}:{call.lineno}: logging.basicConfig() is only allowed in logs/setup_logging.py. "
-                f"Remove it and call setup_logging() instead ({SECTION})."
+                f"{path}:{call.lineno}: logging.basicConfig() is only allowed in src/lib/logging/setup.py. "
+                f"Remove it and call init_logging() instead ({SECTION})."
             )
         if name == "logging.getLogger" and _passes_dunder_name(call):
             violations.append(

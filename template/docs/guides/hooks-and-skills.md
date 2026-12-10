@@ -71,7 +71,8 @@ Git runs these checks at each commit, after you run `pre-commit install` once in
 | `pytest` | The whole test suite. |
 | `bandit` | Security scan of `src/` and `scripts/`. |
 | `detect-secrets` | No new secret in a committed file. The baseline is `.secrets.baseline`. |
-| `logging-contract` | An entry point in `scripts/` calls `setup_logging()`. No `logging.basicConfig`. No bare `getLogger(__name__)`. |
+| `logging-contract` | An entry point in `scripts/` calls `init_logging()` (or `setup_logging()`). `logging.basicConfig` is allowed only in `src/lib/logging/setup.py`. No bare `getLogger(__name__)`. |
+| `story-archive-check` | Warns when a story under `docs/plan/` is complete but not archived. It never blocks. `scripts/dev/archive_completed_story.py` archives it. |
 | `new-file-registered` | A new CLI in `scripts/` is in `SCRIPTS.md`. A new note in `knowledge/` is in `knowledge/README.md`. |
 | `context-size` | The staged `CONTEXT.md` is 5,000 bytes or fewer, because it loads at the start of each session. |
 | `python-conventions`, `python-conventions-deleted-init` | Each package folder has an `__init__.py`. No `StrEnum`. |
@@ -96,6 +97,22 @@ Use it when you ask for a commit, or after an approved change that ends in a com
 
 Use it to write or change a story or an epic under `docs/plan/`. It asks for all missing inputs in one message. It forces a read of the code before writing, turns each unknown into its own task "(not
 designed)", and limits each task to one commit of about 400 changed lines. The checks of `docs/plan/README.md` then verify the result.
+
+## Copilot CLI hooks (`.github/hooks/*.json`)
+
+Copilot CLI runs these hooks from the repo root. They use only the standard library. Their state lives in `<gitdir>/copilot-hooks/`.
+
+| File | Event | Script | What it does |
+|---|---|---|---|
+| `session-context.json` | `sessionStart` | an inline command | Prints the reminder of Steps 1 to 3 of `AGENTS.md`. |
+| `autopilot-checkpoint.json` | `sessionStart`, `agentStop` | `scripts/dev/hooks/autopilot_checkpoint.py` | Counts turns. After each N turns it blocks once, so the agent states a plan and waits for a go-ahead. |
+| `session-close-trigger.json` | `sessionStart`, `agentStop` | `scripts/dev/hooks/session_close_on_commit.py` | Records `HEAD` at the start. When a commit lands, it forces one `session-close` pass. |
+
+## Copilot CLI skills (`.github/skills/`)
+
+- **commit** — the same five-step commit workflow as the Claude skill.
+- **session-close** — an end-of-session audit of the protocol steps and the token use. It writes `suggestions.md` and `session_audit.jsonl`, which are gitignored.
+- **investigation-doc-sync** — copies the findings of a case from earlier sessions into the case doc, with a cursor and a provenance table. It tells you to promote reusable findings to `knowledge/`.
 
 ## Agents (`.claude/agents/` and the user-level folder)
 
@@ -132,4 +149,4 @@ These items of the original project were left out because they depend on that pr
 - the `exchange` skill and the `deny_stop_cases.py` hook (a two-model workflow that needs Copilot CLI).
 - the `claude_discussion_record.py` hook (it commits by itself into `docs/design/`).
 - the agents, guides and scripts of the data-source domain of that project.
-- the `session-close` skill and the status line wrapper.
+- the status line wrapper.

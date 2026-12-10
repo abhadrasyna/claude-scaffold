@@ -8,7 +8,7 @@ from scripts.dev.hooks import staged_git
 from scripts.dev.hooks.check_logging_contract import check_files, check_source, main
 
 GOOD = """
-from logs.setup_logging import setup_logging
+from src.lib.logging.setup import setup_logging
 
 
 def main() -> int:
@@ -19,6 +19,10 @@ def main() -> int:
 if __name__ == "__main__":
     raise SystemExit(main())
 """
+
+INIT = GOOD.replace("src.lib.logging.setup import setup_logging", "src.lib.logging.bootstrap import init_logging").replace(
+    "setup_logging()", 'init_logging("x")'
+)
 
 NO_SETUP = """
 def main() -> int:
@@ -32,6 +36,10 @@ if __name__ == "__main__":
 
 def test_main_script_calling_setup_logging_passes() -> None:
     assert check_source("scripts/x.py", GOOD) == []
+
+
+def test_main_script_calling_init_logging_passes() -> None:
+    assert check_source("scripts/x.py", INIT) == []
 
 
 def test_main_script_without_setup_logging_is_flagged() -> None:

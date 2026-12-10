@@ -59,3 +59,8 @@ nothing can drift.
 ### Task-line format
 
 Each task id (`**ID**`) carries exactly one checkbox, in `tasks.md`'s working list. A `## Story done when` / `## Epic done when` summary block is prose criteria only — no checkboxes there.
+
+### Archiving a completed story
+
+When the `tasks.md` of a story says `Open: none`, run `python scripts/dev/archive_completed_story.py <slug>`. The script moves the folder to `docs/archive/<slug>` with `git mv`, rewrites each
+`docs/plan/<slug>` cross-reference in tracked markdown, and reflows the lines that become too long. The `story-archive-check` pre-commit hook warns about a story that is complete but not archived.

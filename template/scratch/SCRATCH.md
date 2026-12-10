@@ -42,3 +42,7 @@ Holds helpers extracted under the convergence rule above:
 - Every file must open with a one-line docstring: `"""Scratch-only helper — not for src/ or scripts/dev/ import. Graduate (with tests) before reuse there."""`
 - When a `_lib/` helper itself gets reused by a 3rd *production-bound* script, that's the trigger to move the helper itself into `scripts/dev/` or `src/` alongside the graduating script — with tests,
   at that point.
+
+## Promote old scratch scripts
+
+A scratch script that survives 30 days has proven useful. Run `python scripts/dev/promote_scratch_scripts.py --list` to list the candidates. Run it with `--script <file>` to promote one to `scripts/dev/`. Then register each one in `SCRIPTS.md`.

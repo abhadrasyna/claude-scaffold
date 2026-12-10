@@ -54,3 +54,18 @@ def test_every_cli_of_the_template_is_in_its_registry() -> None:
         if p.name != "__init__.py" and 'if __name__ == "__main__"' in p.read_text(encoding="utf-8")
     ]
     assert [c for c in clis if f"`{c}`" not in registry] == []
+
+
+def test_every_hook_and_script_is_named_in_the_index() -> None:
+    index = (ROOT / "INDEX.md").read_text(encoding="utf-8")
+    template = ROOT / "template"
+    shipped = [
+        p
+        for folder in ("scripts", ".github/hooks", ".claude/skills", ".github/skills", "src/lib/logging")
+        for p in (template / folder).rglob("*")
+        if p.is_file() and (p.suffix in {".py", ".json"}) and p.name != "__init__.py" and "__pycache__" not in p.parts
+    ]
+    missing = [p.relative_to(template).as_posix() for p in shipped if p.relative_to(template).as_posix() not in index]
+    skill_dirs_missing = [d.name for d in (template / ".github/skills").iterdir() if f"`{d.name}`" not in index]
+    assert missing == []
+    assert skill_dirs_missing == []

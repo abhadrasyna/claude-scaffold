@@ -51,7 +51,7 @@ A phase is not complete until all three are done.
 - Offline-first tests: zero network, zero real tokens, zero real databases by default.
 - `(str, Enum)` for string enums. Never use `StrEnum`, because it needs Python 3.11 or later.
 - `pyproject.toml` plus `requirements.txt` and `requirements-dev.txt` (not a `pyproject.toml`-only dependency model).
-- Call `setup_logging()` from `logs/setup_logging.py` once at process start. Never call `logging.basicConfig` elsewhere. Never use a bare `logging.getLogger(__name__)` in `scripts/`, because it loses
+- Call `init_logging("<slug>")` from `src/lib/logging/bootstrap.py` once at process start. It calls `setup_logging()` and binds a flow-correlation id that every log line shows. Never call `logging.basicConfig` elsewhere. Never use a bare `logging.getLogger(__name__)` in `scripts/`, because it loses
   the module context when the script runs as `__main__`.
 - Every new package directory under `src/`, `scripts/` or `tests/` needs an `__init__.py`, even a one-line comment.
 - Design principles beyond the basics (SOLID as checkable triggers, named patterns): `PYTHON_DESIGN.md`. Load it on trigger only. It is not resident here.

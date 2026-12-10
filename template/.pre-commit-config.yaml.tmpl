@@ -88,7 +88,7 @@ repos:
 
       # Repo-convention checks: rules in AGENTS.md that no generic linter knows. They read STAGED content (git show :path).
       - id: logging-contract
-        name: "scripts/ entry points call setup_logging(); no basicConfig / getLogger(__name__)"
+        name: "scripts/ entry points call init_logging() or setup_logging(); no basicConfig / getLogger(__name__)"
         language: system
         entry: {{PYTHON}} scripts/dev/hooks/check_logging_contract.py
         files: '^scripts/.*\.py$'
@@ -100,6 +100,14 @@ repos:
         entry: {{PYTHON}} scripts/dev/hooks/check_new_file_registered.py
         pass_filenames: false
         always_run: true
+
+      - id: story-archive-check
+        name: "warn when a completed docs/plan story is not archived (never blocks)"
+        language: system
+        entry: {{PYTHON}} scripts/dev/hooks/check_unarchived_stories.py
+        pass_filenames: false
+        always_run: true
+        verbose: true
 
       - id: context-size
         name: "staged CONTEXT.md must be <=5000 bytes"

@@ -20,5 +20,7 @@ output/**
 !output/.gitkeep
 
 # Personal Claude Code settings. The shared ones are in .claude/settings.json.
+suggestions.md
+session_audit.jsonl
 .claude/settings.local.json
 .github/copilot/settings.local.json
